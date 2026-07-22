@@ -1,79 +1,48 @@
-/* ================================================================
-   Minimap & Toggle Button
-   ================================================================ */
-
 #minimap-toggle {
     position: fixed;
     top: 16px;
     left: 16px;
     z-index: 901;
+    display: none;
+    place-items: center;
     width: 48px;
     height: 48px;
-    border-radius: var(--radius-full);
-    background: var(--bg-dark);
-    border: 1px solid var(--glass-border);
-    color: var(--text-primary);
-    font-size: 1.3rem;
+    border-radius: 10px;
     cursor: pointer;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(12px);
-    transition: all var(--transition-medium);
-    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
 }
 
-#minimap-toggle.active {
-    display: flex;
-    animation: fadeIn 0.4s var(--ease-smooth);
-}
+#minimap-toggle.active { display: grid; animation: fadeIn 300ms ease; }
+#minimap-toggle:hover { transform: translateY(-2px); border-color: var(--glass-border-hover); background: rgba(20, 58, 51, 0.9); }
+#minimap-toggle:active { transform: translateY(0) scale(0.97); }
+#minimap-toggle.map-open { color: #b9f0e2; border-color: rgba(97, 200, 177, 0.5); background: rgba(18, 63, 56, 0.96); }
 
-#minimap-toggle:hover {
-    background: rgba(17, 88, 77, 0.45);
-    border-color: var(--glass-border-hover);
-    transform: scale(1.08);
-}
-
-#minimap-toggle.map-open {
-    background: rgba(17, 88, 77, 0.5);
-    border-color: var(--primary);
-}
-
-/* ===== Minimap Panel ===== */
 #minimap {
     position: fixed;
-    top: 72px;
+    top: 74px;
     left: 16px;
     z-index: 900;
-    width: 280px;
-    height: 240px;
-    background: var(--bg-panel);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(16px);
-    padding: 14px;
-    box-shadow: var(--shadow-lg);
     display: none;
+    width: 292px;
+    height: 246px;
     overflow: hidden;
+    padding: 16px;
+    border: 1px solid var(--glass-border);
+    border-radius: 6px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+    background: var(--bg-panel);
+    box-shadow: var(--shadow-lg), inset 0 1px rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(22px) saturate(1.15);
 }
 
-#minimap.active {
-    display: block;
-    animation: slideInLeft 0.35s var(--ease-bounce);
-}
+#minimap.active { display: block; animation: slideInLeft 300ms var(--ease-bounce); }
 
 #minimap-title {
-    font-size: 0.68rem;
+    margin-bottom: 8px;
     color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 2.5px;
-    margin-bottom: 10px;
-    text-align: center;
+    font-size: 0.66rem;
     font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
 }
 
-#minimap-canvas {
-    width: 100%;
-    height: calc(100% - 22px);
-    border-radius: var(--radius-sm);
-}
+#minimap-canvas { width: 100%; height: calc(100% - 22px); border-radius: var(--radius-sm); cursor: crosshair; }

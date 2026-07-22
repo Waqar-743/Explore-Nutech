@@ -74,7 +74,7 @@ function draw() {
 
         // Label
         ctx.fillStyle = isCurrent ? '#fff' : 'rgba(255, 255, 255, 0.5)';
-        ctx.font = `${isCurrent ? 'bold' : 'normal'} ${isCurrent ? '10px' : '9px'} Inter, sans-serif`;
+        ctx.font = `${isCurrent ? '600' : '400'} ${isCurrent ? '10px' : '9px'} Outfit, sans-serif`;
         ctx.textAlign = 'center';
         // Show short name for 3.5
         const label = scene.id === '3.5' ? '3½' : scene.id;
@@ -82,14 +82,35 @@ function draw() {
     });
 }
 
+function setOpen(open) {
+    minimapPanel.classList.toggle('active', open);
+    minimapToggle.classList.toggle('map-open', open);
+    minimapPanel.setAttribute('aria-hidden', String(!open));
+    minimapToggle.setAttribute('aria-expanded', String(open));
+    minimapToggle.setAttribute('aria-label', open ? 'Close campus map' : 'Open campus map');
+    if (open) draw();
+}
+
+function navigateFromPoint(mx, my) {
+    const scaleX = canvas.width / 240;
+    const scaleY = canvas.height / 200;
+
+    for (const scene of SCENES) {
+        const x = scene.mapPos.x * scaleX;
+        const y = scene.mapPos.y * scaleY;
+        if (Math.hypot(mx - x, my - y) < 14) {
+            virtualTourRef.setCurrentNode(scene.id).catch(() => {});
+            return;
+        }
+    }
+}
+
 export function initMinimap(viewer, virtualTour) {
     viewerRef = viewer;
     virtualTourRef = virtualTour;
 
     minimapToggle.addEventListener('click', () => {
-        minimapPanel.classList.toggle('active');
-        minimapToggle.classList.toggle('map-open');
-        if (minimapPanel.classList.contains('active')) draw();
+        setOpen(!minimapPanel.classList.contains('active'));
     });
 
     // Click to navigate
@@ -97,17 +118,13 @@ export function initMinimap(viewer, virtualTour) {
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const my = e.clientY - rect.top;
-        const scaleX = canvas.width / 240;
-        const scaleY = canvas.height / 200;
+        navigateFromPoint(mx, my);
+    });
 
-        for (const scene of SCENES) {
-            const x = scene.mapPos.x * scaleX;
-            const y = scene.mapPos.y * scaleY;
-            const dist = Math.sqrt((mx - x) ** 2 + (my - y) ** 2);
-            if (dist < 14) {
-                virtualTourRef.setCurrentNode(scene.id);
-                break;
-            }
+    canvas.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            setOpen(false);
+            minimapToggle.focus();
         }
     });
 

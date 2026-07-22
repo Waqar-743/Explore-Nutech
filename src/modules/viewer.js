@@ -5,7 +5,7 @@ import { Viewer } from '@photo-sphere-viewer/core';
 import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
 import { VirtualTourPlugin } from '@photo-sphere-viewer/virtual-tour-plugin';
 import { AutorotatePlugin } from '@photo-sphere-viewer/autorotate-plugin';
-import { SCENES } from '../data/scenes.js';
+import { SCENES, START_NODE_ID } from '../data/scenes.js';
 import { createNavHotspotElement, createInfoHotspotHTML } from './hotspots.js';
 
 /** Convert SCENES array into PSV virtual tour nodes */
@@ -47,6 +47,12 @@ function buildNodes() {
 
 /** Create and return the viewer + plugin references */
 export function initViewer() {
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const savesData = connection?.saveData || window.matchMedia?.('(prefers-reduced-data: reduce)').matches;
+    const slowConnection = ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+    const constrainedMemory = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4;
+    const allowLinkedPreload = !savesData && !slowConnection && !constrainedMemory;
+
     const viewer = new Viewer({
         container: document.querySelector('#viewer'),
         loadingTxt: '',
@@ -67,8 +73,10 @@ export function initViewer() {
             VirtualTourPlugin.withConfig({
                 renderMode: '2d',
                 nodes: buildNodes(),
-                startNodeId: '1',
-                preload: true,
+                startNodeId: START_NODE_ID,
+                // The plugin only considers directly linked scenes. Skip even those
+                // when the browser reports a slow/data-saving or low-memory device.
+                preload: () => allowLinkedPreload,
                 transitionOptions: {
                     showLoader: false,
                     speed: '30rpm',

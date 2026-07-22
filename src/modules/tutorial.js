@@ -45,6 +45,7 @@ export function initTutorial(onComplete) {
 
     function close() {
         overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
         onComplete();
     }
 
@@ -62,6 +63,8 @@ export function initTutorial(onComplete) {
             currentStep = 0;
             update();
             overlay.classList.add('active');
+            overlay.setAttribute('aria-hidden', 'false');
+            requestAnimationFrame(() => document.getElementById('tutorial-box').focus());
         }
     };
 }

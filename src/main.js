@@ -1,9 +1,7 @@
 /**
- * NUTECH 360° Virtual Tour — Main Entry Point
- * Orchestrates all modules
+ * NUTECH 360° Virtual Tour — application entry point.
  */
 
-// ===== Styles =====
 import '@photo-sphere-viewer/core/index.css';
 import '@photo-sphere-viewer/markers-plugin/index.css';
 import '@photo-sphere-viewer/virtual-tour-plugin/index.css';
@@ -13,62 +11,57 @@ import './styles/tutorial.css';
 import './styles/minimap.css';
 import './styles/gallery.css';
 import './styles/hotspots.css';
-
+import './styles/loader.css';
 import './styles/responsive.css';
 
-// ===== Modules =====
-import { SCENES } from './data/scenes.js';
+import { SCENES, START_NODE_ID } from './data/scenes.js';
 import { initViewer } from './modules/viewer.js';
 import { initWelcome } from './modules/welcome.js';
 import { initTutorial } from './modules/tutorial.js';
 import { initMinimap, updateMinimapNode } from './modules/minimap.js';
-import { initGallery, updateGalleryHighlight, closeGallery, isGalleryOpen, galleryPanel, galleryToggle } from './modules/gallery.js';
+import {
+    initGallery,
+    updateGalleryHighlight,
+    closeGallery,
+    isGalleryOpen,
+    galleryPanel,
+    galleryToggle
+} from './modules/gallery.js';
 import { initAutorotate } from './modules/autorotate.js';
+import { initSceneStatus } from './modules/sceneStatus.js';
 
-// ===== State =====
-let currentNodeId = '1';
+let currentNodeId = START_NODE_ID;
 
 function getCurrentSceneData() {
-    return SCENES.find(s => s.id === currentNodeId);
+    return SCENES.find(scene => scene.id === currentNodeId);
 }
 
-// ===== Initialize Viewer =====
-const { viewer, virtualTour, markersPlugin, autorotate } = initViewer();
+const { viewer, virtualTour, autorotate } = initViewer();
+initSceneStatus(viewer, virtualTour);
 
-// ===== Scene Label =====
 const sceneLabel = document.getElementById('scene-label');
 function updateSceneLabel(scene) {
-    if (scene) {
-        sceneLabel.innerHTML = `📍 ${scene.name}`;
-        sceneLabel.classList.add('changing');
-        setTimeout(() => sceneLabel.classList.remove('changing'), 400);
-    }
+    if (!scene) return;
+    sceneLabel.textContent = scene.name;
+    sceneLabel.classList.add('changing');
+    setTimeout(() => sceneLabel.classList.remove('changing'), 400);
 }
 
-// ===== Activate UI Elements =====
+let autorotateCtrl;
 function activateUI() {
     document.getElementById('minimap-toggle').classList.add('active');
     document.getElementById('gallery-toggle').classList.add('active');
     sceneLabel.classList.add('active');
     updateSceneLabel(getCurrentSceneData());
+    autorotateCtrl.enable();
 }
 
-// ===== Tutorial =====
 const tutorial = initTutorial(activateUI);
-
-// ===== Welcome =====
 initWelcome(() => tutorial.show());
-
-// ===== Minimap =====
 initMinimap(viewer, virtualTour);
-
-// ===== Gallery =====
 initGallery(virtualTour);
+autorotateCtrl = initAutorotate(viewer, autorotate);
 
-// ===== Autorotate =====
-const autorotateCtrl = initAutorotate(viewer, autorotate);
-
-// ===== Node Change Event =====
 virtualTour.addEventListener('node-changed', ({ node }) => {
     currentNodeId = node.id;
     const scene = getCurrentSceneData();
@@ -78,16 +71,20 @@ virtualTour.addEventListener('node-changed', ({ node }) => {
     autorotateCtrl.onSceneChange();
 });
 
-// ===== Close Panels on Outside Click =====
 const minimapPanel = document.getElementById('minimap');
 const minimapToggle = document.getElementById('minimap-toggle');
 
-document.addEventListener('click', (e) => {
-    if (isGalleryOpen() && !galleryPanel.contains(e.target) && e.target !== galleryToggle) {
+document.addEventListener('click', event => {
+    if (isGalleryOpen() && !galleryPanel.contains(event.target) && !galleryToggle.contains(event.target)) {
         closeGallery();
     }
-    if (minimapPanel.classList.contains('active') && !minimapPanel.contains(e.target) && e.target !== minimapToggle) {
+    if (minimapPanel.classList.contains('active')
+        && !minimapPanel.contains(event.target)
+        && !minimapToggle.contains(event.target)) {
         minimapPanel.classList.remove('active');
         minimapToggle.classList.remove('map-open');
+        minimapPanel.setAttribute('aria-hidden', 'true');
+        minimapToggle.setAttribute('aria-expanded', 'false');
+        minimapToggle.setAttribute('aria-label', 'Open campus map');
     }
 });

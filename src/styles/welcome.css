@@ -2,8 +2,6 @@
    Welcome Screen Overlay
    ================================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
-
 #welcome-overlay {
     position: fixed;
     inset: 0;
@@ -183,7 +181,7 @@
 
 /* ===== Subtitle ===== */
 .welcome-subtitle {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(0.95rem, 2vw, 1.15rem);
     color: #ffffff;
     margin-bottom: 52px;
@@ -231,7 +229,6 @@
         0 0 0 0 rgba(45, 218, 179, 0),
         0 6px 30px rgba(45, 218, 179, 0.3),
         inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    outline: none;
     isolation: isolate;
 }
 
@@ -302,7 +299,7 @@
 /* ===== Footer Note ===== */
 .welcome-footer {
     margin-top: 36px;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 0.68rem;
     color: rgba(255, 255, 255, 0.52);
     letter-spacing: 2px;

@@ -3,70 +3,89 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NUTECH 360° Virtual Tour — Explore the Campus</title>
-    <meta name="description" content="Explore the National University of Technology (NUTECH) campus with an immersive 360-degree virtual tour. Navigate through buildings, gardens, and landmarks." />
-    <meta name="theme-color" content="#11584D" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+    <title>NUTECH 360° Virtual Tour — Explore the campus</title>
+    <meta name="description" content="Explore the National University of Technology campus through an interactive 360-degree virtual tour." />
+    <meta name="theme-color" content="#123f38" />
+    <link rel="icon" href="/Nutech.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Outfit:wght@300;400;500;600;700;800&display=swap" />
 </head>
 <body>
 
-<!-- ===== VIEWER CONTAINER ===== -->
-<div id="viewer"></div>
+<a class="skip-link" href="#tour-controls">Skip to tour controls</a>
 
-<!-- ===== WELCOME SCREEN ===== -->
-<div id="welcome-overlay">
+<main id="main-content">
+    <div id="viewer" aria-label="Interactive 360-degree campus panorama"></div>
+
+    <div id="scene-status" role="status" aria-live="polite" aria-atomic="true">
+        <div class="scene-status-card">
+            <div class="scene-status-visual" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </div>
+            <p class="scene-status-kicker">Campus tour</p>
+            <p id="scene-status-title">Preparing panorama</p>
+            <p id="scene-status-message">Loading the next campus view…</p>
+            <button id="scene-retry-btn" type="button">Try again</button>
+        </div>
+    </div>
+</main>
+
+<div id="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
     <div class="welcome-content">
         <div class="welcome-badge">
             <span class="badge-dot"></span>
-            360° Virtual Experience
+            360° virtual experience
         </div>
-        <h1>Welcome to <span class="brand-accent">NUTECH</span></h1>
+        <h1 id="welcome-title">Welcome to <span class="brand-accent">NUTECH</span></h1>
         <p class="welcome-tagline">National University of Technology</p>
         <div class="welcome-divider"></div>
         <p class="welcome-subtitle">Discover the campus through an immersive,<br>interactive 360° panoramic journey.</p>
-        <button id="start-btn">Start Tour</button>
+        <button id="start-btn" type="button">Start tour</button>
         <p class="welcome-footer">Best experienced on desktop &bull; Click &amp; drag to explore</p>
     </div>
 </div>
 
-<!-- ===== TUTORIAL MODAL ===== -->
-<div id="tutorial-overlay">
-    <div id="tutorial-box">
+<div id="tutorial-overlay" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-hidden="true">
+    <div id="tutorial-box" tabindex="-1">
         <div id="tutorial-dots" class="tutorial-dots"></div>
         <div class="tutorial-icon-wrapper" id="tutorial-icon"></div>
         <h2 id="tutorial-title"></h2>
         <div id="tutorial-step-indicator"></div>
         <p id="tutorial-text"></p>
         <div class="tutorial-btns">
-            <button id="tutorial-skip-btn">Skip</button>
-            <button id="tutorial-next-btn">Next</button>
+            <button id="tutorial-skip-btn" type="button">Skip</button>
+            <button id="tutorial-next-btn" type="button">Next</button>
         </div>
     </div>
 </div>
 
-<!-- ===== MINIMAP ===== -->
-<button id="minimap-toggle" title="Campus Map">&#128506;</button>
-<div id="minimap">
-    <div id="minimap-title">Campus Map</div>
-    <canvas id="minimap-canvas"></canvas>
-</div>
+<nav id="tour-controls" aria-label="Tour controls">
+    <button id="minimap-toggle" type="button" aria-label="Open campus map" aria-controls="minimap" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 6.2 5-2.2 7 2.4 5-2.2v13.6l-5 2.2-7-2.4-5 2.2V6.2Z"/><path d="M8.5 4v13.6M15.5 6.4V20"/></svg>
+    </button>
+    <div id="minimap" aria-hidden="true">
+        <div id="minimap-title">Campus map</div>
+        <canvas id="minimap-canvas" aria-label="Campus map with selectable tour locations" tabindex="0"></canvas>
+    </div>
 
-<!-- ===== THUMBNAIL GALLERY ===== -->
-<button id="gallery-toggle" title="Quick View Gallery">&#9871;</button>
-<div id="gallery-panel">
-    <h3>Quick View</h3>
-    <div class="gallery-grid" id="gallery-grid"></div>
-</div>
+    <button id="gallery-toggle" type="button" aria-label="Open scene gallery" aria-controls="gallery-panel" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="m5.5 17 4.2-4.5 3 3 2.2-2.2 3.6 3.7M15.8 8.2h.1"/></svg>
+    </button>
+    <aside id="gallery-panel" aria-label="Campus scene gallery" aria-hidden="true">
+        <div class="gallery-heading">
+            <div>
+                <p>Explore directly</p>
+                <h2>Campus views</h2>
+            </div>
+            <span id="gallery-count"></span>
+        </div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+    </aside>
+</nav>
 
+<div id="scene-label" aria-live="polite"></div>
 
-
-<!-- ===== SCENE LABEL ===== -->
-<div id="scene-label"></div>
-
-<!-- ===== APP ENTRY ===== -->
 <script type="module" src="/src/main.js"></script>
 
 </body>

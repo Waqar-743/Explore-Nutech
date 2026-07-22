@@ -10,10 +10,12 @@ let idleTimer = null;
 let lastYaw = null;
 let lastDirection = 1; // 1 = right, -1 = left
 let userInteracting = false;
+let enabled = false;
 
 export function initAutorotate(viewer, autorotate) {
     function startWithStop(direction) {
         clearTimeout(autoStopTimer);
+        if (!enabled || userInteracting || document.hidden) return;
         const speed = direction > 0 ? '0.5rpm' : '-0.5rpm';
         autorotate.setOptions({ autorotateSpeed: speed });
         autorotate.start();
@@ -23,7 +25,7 @@ export function initAutorotate(viewer, autorotate) {
     function resetIdleTimer() {
         clearTimeout(idleTimer);
         idleTimer = setTimeout(() => {
-            if (!userInteracting) startWithStop(lastDirection);
+            if (enabled && !userInteracting) startWithStop(lastDirection);
         }, 8000);
     }
 
@@ -37,31 +39,63 @@ export function initAutorotate(viewer, autorotate) {
         lastYaw = position.yaw;
     });
 
-    function stopAll() {
+    function beginInteraction() {
+        if (!enabled) return;
         userInteracting = true;
         autorotate.stop();
         clearTimeout(autoStopTimer);
         clearTimeout(idleTimer);
     }
 
-    function resumeIdle() {
+    function endInteraction() {
+        if (!enabled || !userInteracting) return;
         userInteracting = false;
         resetIdleTimer();
     }
 
-    viewer.addEventListener('before-rotate', stopAll);
-    viewer.addEventListener('after-rotate', resumeIdle);
-    viewer.container.addEventListener('mousedown', stopAll);
-    viewer.container.addEventListener('touchstart', stopAll);
-    window.addEventListener('mouseup', () => { if (userInteracting) resumeIdle(); });
-    window.addEventListener('touchend', () => { if (userInteracting) resumeIdle(); });
+    let wheelEndTimer = null;
+    const movementKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '-', 'PageUp', 'PageDown']);
+
+    viewer.container.addEventListener('pointerdown', beginInteraction, { passive: true });
+    window.addEventListener('pointerup', endInteraction, { passive: true });
+    window.addEventListener('pointercancel', endInteraction, { passive: true });
+    window.addEventListener('blur', endInteraction);
+
+    viewer.container.addEventListener('wheel', () => {
+        beginInteraction();
+        clearTimeout(wheelEndTimer);
+        wheelEndTimer = setTimeout(endInteraction, 180);
+    }, { passive: true });
+
+    window.addEventListener('keydown', (event) => {
+        if (movementKeys.has(event.key)) beginInteraction();
+    });
+    window.addEventListener('keyup', (event) => {
+        if (movementKeys.has(event.key)) endInteraction();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            autorotate.stop();
+            clearTimeout(autoStopTimer);
+            clearTimeout(idleTimer);
+        } else if (enabled) {
+            userInteracting = false;
+            resetIdleTimer();
+        }
+    });
 
     // Return a function to start autorotate on scene change
     return {
+        enable() {
+            enabled = true;
+            userInteracting = false;
+            startWithStop(1);
+        },
         onSceneChange() {
             lastYaw = null;
             lastDirection = 1;
-            startWithStop(1);
+            if (enabled) startWithStop(1);
         }
     };
 }
