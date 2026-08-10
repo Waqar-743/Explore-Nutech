@@ -13,15 +13,26 @@ const minimapToggle = document.getElementById('minimap-toggle');
 const minimapPanel = document.getElementById('minimap');
 
 function resize() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = rect.width - 28;
-    canvas.height = rect.height - 34;
+    const rect = canvas.getBoundingClientRect();
+    const pixelRatio = window.devicePixelRatio || 1;
+    const width = Math.max(1, Math.round(rect.width));
+    const height = Math.max(1, Math.round(rect.height));
+    const bitmapWidth = Math.round(width * pixelRatio);
+    const bitmapHeight = Math.round(height * pixelRatio);
+
+    if (canvas.width !== bitmapWidth || canvas.height !== bitmapHeight) {
+        canvas.width = bitmapWidth;
+        canvas.height = bitmapHeight;
+    }
+
+    // Keep every map coordinate in CSS pixels. This makes drawing and hit
+    // testing agree at browser zoom levels and on high-density displays.
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    return { width, height };
 }
 
 function draw() {
-    resize();
-    const w = canvas.width;
-    const h = canvas.height;
+    const { width: w, height: h } = resize();
     ctx.clearRect(0, 0, w, h);
 
     const scaleX = w / 240;
@@ -92,8 +103,9 @@ function setOpen(open) {
 }
 
 function navigateFromPoint(mx, my) {
-    const scaleX = canvas.width / 240;
-    const scaleY = canvas.height / 200;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = rect.width / 240;
+    const scaleY = rect.height / 200;
 
     for (const scene of SCENES) {
         const x = scene.mapPos.x * scaleX;
@@ -132,6 +144,12 @@ export function initMinimap(viewer, virtualTour) {
     viewer.addEventListener('position-updated', () => {
         if (minimapPanel.classList.contains('active')) draw();
     });
+
+    const redrawIfOpen = () => {
+        if (minimapPanel.classList.contains('active')) draw();
+    };
+    window.addEventListener('resize', redrawIfOpen);
+    new ResizeObserver(redrawIfOpen).observe(minimapPanel);
 }
 
 export function updateMinimapNode(nodeId) {

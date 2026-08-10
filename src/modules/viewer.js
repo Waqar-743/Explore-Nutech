@@ -74,6 +74,12 @@ export function initViewer() {
                 renderMode: '2d',
                 nodes: buildNodes(),
                 startNodeId: START_NODE_ID,
+                // PSV's generated link tooltips contain each destination's full
+                // thumbnail and caption. With custom DOM arrows those tooltips can
+                // remain on screen while the pointer crosses hotspots, obscuring
+                // the panorama. Navigation remains available through the arrows,
+                // minimap, and scene gallery.
+                showLinkTooltip: false,
                 // The plugin only considers directly linked scenes. Skip even those
                 // when the browser reports a slow/data-saving or low-memory device.
                 preload: () => allowLinkedPreload,
