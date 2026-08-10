@@ -8,6 +8,7 @@ export function initWelcome(onStart) {
 
     btn.addEventListener('click', () => {
         overlay.classList.add('hidden');
+        overlay.setAttribute('aria-hidden', 'true');
         setTimeout(() => {
             overlay.style.display = 'none';
             onStart();

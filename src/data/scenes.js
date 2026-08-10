@@ -21,6 +21,8 @@ import thumb4 from '../../images/thumbs/4.jpg';
 import thumb5 from '../../images/thumbs/5.jpg';
 import thumb6 from '../../images/thumbs/6.jpg';
 
+export const START_NODE_ID = '1';
+
 export const SCENES = [
     {
         id: '0',

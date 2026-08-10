@@ -20,7 +20,7 @@
 }
 
 #tutorial-box {
-    background: linear-gradient(145deg, rgba(20, 20, 50, 0.95), rgba(17, 88, 77, 0.5));
+    background: rgba(10, 28, 24, 0.96);
     color: var(--text-primary);
     border-radius: var(--radius-lg);
     padding: 44px 48px;
@@ -107,7 +107,7 @@
 .tutorial-btns button {
     padding: 11px 30px;
     border-radius: var(--radius-sm);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 0.9rem;
     cursor: pointer;
     border: none;
@@ -117,13 +117,13 @@
 }
 
 #tutorial-next-btn {
-    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    background: var(--primary-dark);
     color: var(--text-primary);
     box-shadow: 0 4px 15px rgba(17, 88, 77, 0.3);
 }
 
 #tutorial-next-btn:hover {
-    background: linear-gradient(135deg, var(--primary-light), var(--primary));
+    background: #1b5c51;
     transform: translateY(-1px);
     box-shadow: 0 6px 20px rgba(17, 88, 77, 0.4);
 }

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "NUTECH Campus 360° Virtual Tour",
+  "description": "NUTECH Campus 360-degree Virtual Tour",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -17,6 +17,6 @@
     "@photo-sphere-viewer/core": "^5.13.2",
     "@photo-sphere-viewer/markers-plugin": "^5.13.2",
     "@photo-sphere-viewer/virtual-tour-plugin": "^5.13.2",
-    "three": "^0.175.0"
+    "three": "^0.179.1"
   }
 }

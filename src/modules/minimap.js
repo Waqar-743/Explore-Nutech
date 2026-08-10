@@ -13,15 +13,26 @@ const minimapToggle = document.getElementById('minimap-toggle');
 const minimapPanel = document.getElementById('minimap');
 
 function resize() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = rect.width - 28;
-    canvas.height = rect.height - 34;
+    const rect = canvas.getBoundingClientRect();
+    const pixelRatio = window.devicePixelRatio || 1;
+    const width = Math.max(1, Math.round(rect.width));
+    const height = Math.max(1, Math.round(rect.height));
+    const bitmapWidth = Math.round(width * pixelRatio);
+    const bitmapHeight = Math.round(height * pixelRatio);
+
+    if (canvas.width !== bitmapWidth || canvas.height !== bitmapHeight) {
+        canvas.width = bitmapWidth;
+        canvas.height = bitmapHeight;
+    }
+
+    // Keep every map coordinate in CSS pixels. This makes drawing and hit
+    // testing agree at browser zoom levels and on high-density displays.
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    return { width, height };
 }
 
 function draw() {
-    resize();
-    const w = canvas.width;
-    const h = canvas.height;
+    const { width: w, height: h } = resize();
     ctx.clearRect(0, 0, w, h);
 
     const scaleX = w / 240;
@@ -74,7 +85,7 @@ function draw() {
 
         // Label
         ctx.fillStyle = isCurrent ? '#fff' : 'rgba(255, 255, 255, 0.5)';
-        ctx.font = `${isCurrent ? 'bold' : 'normal'} ${isCurrent ? '10px' : '9px'} Inter, sans-serif`;
+        ctx.font = `${isCurrent ? '600' : '400'} ${isCurrent ? '10px' : '9px'} Outfit, sans-serif`;
         ctx.textAlign = 'center';
         // Show short name for 3.5
         const label = scene.id === '3.5' ? '3½' : scene.id;
@@ -82,14 +93,36 @@ function draw() {
     });
 }
 
+function setOpen(open) {
+    minimapPanel.classList.toggle('active', open);
+    minimapToggle.classList.toggle('map-open', open);
+    minimapPanel.setAttribute('aria-hidden', String(!open));
+    minimapToggle.setAttribute('aria-expanded', String(open));
+    minimapToggle.setAttribute('aria-label', open ? 'Close campus map' : 'Open campus map');
+    if (open) draw();
+}
+
+function navigateFromPoint(mx, my) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = rect.width / 240;
+    const scaleY = rect.height / 200;
+
+    for (const scene of SCENES) {
+        const x = scene.mapPos.x * scaleX;
+        const y = scene.mapPos.y * scaleY;
+        if (Math.hypot(mx - x, my - y) < 14) {
+            virtualTourRef.setCurrentNode(scene.id).catch(() => {});
+            return;
+        }
+    }
+}
+
 export function initMinimap(viewer, virtualTour) {
     viewerRef = viewer;
     virtualTourRef = virtualTour;
 
     minimapToggle.addEventListener('click', () => {
-        minimapPanel.classList.toggle('active');
-        minimapToggle.classList.toggle('map-open');
-        if (minimapPanel.classList.contains('active')) draw();
+        setOpen(!minimapPanel.classList.contains('active'));
     });
 
     // Click to navigate
@@ -97,17 +130,13 @@ export function initMinimap(viewer, virtualTour) {
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const my = e.clientY - rect.top;
-        const scaleX = canvas.width / 240;
-        const scaleY = canvas.height / 200;
+        navigateFromPoint(mx, my);
+    });
 
-        for (const scene of SCENES) {
-            const x = scene.mapPos.x * scaleX;
-            const y = scene.mapPos.y * scaleY;
-            const dist = Math.sqrt((mx - x) ** 2 + (my - y) ** 2);
-            if (dist < 14) {
-                virtualTourRef.setCurrentNode(scene.id);
-                break;
-            }
+    canvas.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            setOpen(false);
+            minimapToggle.focus();
         }
     });
 
@@ -115,6 +144,12 @@ export function initMinimap(viewer, virtualTour) {
     viewer.addEventListener('position-updated', () => {
         if (minimapPanel.classList.contains('active')) draw();
     });
+
+    const redrawIfOpen = () => {
+        if (minimapPanel.classList.contains('active')) draw();
+    };
+    window.addEventListener('resize', redrawIfOpen);
+    new ResizeObserver(redrawIfOpen).observe(minimapPanel);
 }
 
 export function updateMinimapNode(nodeId) {
