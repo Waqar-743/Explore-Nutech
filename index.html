@@ -2,91 +2,189 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NUTECH 360° Virtual Tour — Explore the campus</title>
-    <meta name="description" content="Explore the National University of Technology campus through an interactive 360-degree virtual tour." />
-    <meta name="theme-color" content="#123f38" />
-    <link rel="icon" href="/Nutech.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>NUTECH Campus Tour · 360° Virtual Visit</title>
+    <meta name="description" content="Walk through the National University of Technology (NUTECH) campus in an interactive 360° virtual tour." />
+    <meta name="theme-color" content="#0b1f38" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1f38'/%3E%3Cpath d='M9 23V9h2.6l7.8 9.6V9H22v14h-2.6l-7.8-9.6V23z' fill='%23fff'/%3E%3Crect x='9' y='25' width='13' height='2' fill='%23a3253a'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Outfit:wght@300;400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" />
 </head>
 <body>
 
-<a class="skip-link" href="#tour-controls">Skip to tour controls</a>
-
-<main id="main-content">
-    <div id="viewer" aria-label="Interactive 360-degree campus panorama"></div>
-
-    <div id="scene-status" role="status" aria-live="polite" aria-atomic="true">
-        <div class="scene-status-card">
-            <div class="scene-status-visual" aria-hidden="true">
-                <span></span><span></span><span></span>
-            </div>
-            <p class="scene-status-kicker">Campus tour</p>
-            <p id="scene-status-title">Preparing panorama</p>
-            <p id="scene-status-message">Loading the next campus view…</p>
-            <button id="scene-retry-btn" type="button">Try again</button>
-        </div>
-    </div>
+<!-- ───────────── Panorama ───────────── -->
+<main id="stage" aria-label="360° campus panorama">
+    <div id="viewer"></div>
 </main>
 
-<div id="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-    <div class="welcome-content">
-        <div class="welcome-badge">
-            <span class="badge-dot"></span>
-            360° virtual experience
+<!-- ───────────── Persistent tour interface ───────────── -->
+<div id="ui" class="ui" inert>
+
+    <header class="topbar">
+        <a class="brand" href="#" data-action="intro" aria-label="NUTECH Campus Tour — back to start">
+            <span class="brand-mark" aria-hidden="true">N</span>
+            <span class="brand-text">
+                <strong>NUTECH</strong>
+                <span>Campus Tour</span>
+            </span>
+        </a>
+
+        <div class="toolbar" role="toolbar" aria-label="Tour tools">
+            <button class="icon-btn" type="button" data-action="autoplay" aria-pressed="false" aria-label="Play guided tour" data-tip="Guided tour (G)">
+                <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+                <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5h3v13H8zM13 5.5h3v13h-3z"/></svg>
+            </button>
+            <button class="icon-btn" type="button" data-action="places" aria-expanded="false" aria-controls="places" aria-label="Campus map and all locations" data-tip="Map &amp; locations (M)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 6.5 5.5-2.3 6 2.3 5.5-2.3v13.3L15 19.8l-6-2.3-5.5 2.3z"/><path d="M9 4.2v13.3M15 6.5v13.3"/></svg>
+            </button>
+            <button class="icon-btn" type="button" data-action="help" aria-label="How to use the tour" data-tip="Help (?)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.6v.1"/></svg>
+            </button>
+            <button class="icon-btn" type="button" data-action="fullscreen" aria-label="Enter full screen" data-tip="Full screen (F)">
+                <svg class="i-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></svg>
+                <svg class="i-collapse" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5V9H4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5"/></svg>
+            </button>
         </div>
-        <h1 id="welcome-title">Welcome to <span class="brand-accent">NUTECH</span></h1>
-        <p class="welcome-tagline">National University of Technology</p>
-        <div class="welcome-divider"></div>
-        <p class="welcome-subtitle">Discover the campus through an immersive,<br>interactive 360° panoramic journey.</p>
-        <button id="start-btn" type="button">Start tour</button>
-        <p class="welcome-footer">Best experienced on desktop &bull; Click &amp; drag to explore</p>
-    </div>
-</div>
+    </header>
 
-<div id="tutorial-overlay" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-hidden="true">
-    <div id="tutorial-box" tabindex="-1">
-        <div id="tutorial-dots" class="tutorial-dots"></div>
-        <div class="tutorial-icon-wrapper" id="tutorial-icon"></div>
-        <h2 id="tutorial-title"></h2>
-        <div id="tutorial-step-indicator"></div>
-        <p id="tutorial-text"></p>
-        <div class="tutorial-btns">
-            <button id="tutorial-skip-btn" type="button">Skip</button>
-            <button id="tutorial-next-btn" type="button">Next</button>
-        </div>
-    </div>
-</div>
+    <!-- Left corner stack: collapsible scene card + highlight detail -->
+    <div class="side-stack" id="side-stack">
+        <button class="scene-pill" id="scene-pill" type="button" data-action="show-scene-card" aria-controls="scene-card" aria-expanded="false" hidden>
+            <span class="pill-stop" id="pill-stop">02</span>
+            <span class="pill-name" id="pill-name">Main Gate</span>
+            <svg class="pill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>
+        </button>
 
-<nav id="tour-controls" aria-label="Tour controls">
-    <button id="minimap-toggle" type="button" aria-label="Open campus map" aria-controls="minimap" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 6.2 5-2.2 7 2.4 5-2.2v13.6l-5 2.2-7-2.4-5 2.2V6.2Z"/><path d="M8.5 4v13.6M15.5 6.4V20"/></svg>
-    </button>
-    <div id="minimap" aria-hidden="true">
-        <div id="minimap-title">Campus map</div>
-        <canvas id="minimap-canvas" aria-label="Campus map with selectable tour locations" tabindex="0"></canvas>
-    </div>
-
-    <button id="gallery-toggle" type="button" aria-label="Open scene gallery" aria-controls="gallery-panel" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="m5.5 17 4.2-4.5 3 3 2.2-2.2 3.6 3.7M15.8 8.2h.1"/></svg>
-    </button>
-    <aside id="gallery-panel" aria-label="Campus scene gallery" aria-hidden="true">
-        <div class="gallery-heading">
-            <div>
-                <p>Explore directly</p>
-                <h2>Campus views</h2>
+        <section class="scene-card" id="scene-card" aria-live="polite">
+            <div class="scene-card-head">
+                <p class="scene-kicker"><span id="scene-stop">Stop 01</span><span class="dot" aria-hidden="true"></span><span id="scene-area">Arrival</span></p>
+                <button class="close-btn sm" type="button" data-action="hide-scene-card" aria-label="Hide location details" title="Hide card (I)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+                </button>
             </div>
-            <span id="gallery-count"></span>
-        </div>
-        <div class="gallery-grid" id="gallery-grid"></div>
-    </aside>
-</nav>
+            <h1 id="scene-name">Main Gate</h1>
+            <p id="scene-desc"></p>
+            <div class="highlights" id="highlights" aria-label="Highlights in this view"></div>
+        </section>
 
-<div id="scene-label" aria-live="polite"></div>
+        <section class="info-card" id="info-card" role="dialog" aria-labelledby="info-title" hidden>
+            <button class="close-btn sm" type="button" data-action="close-info" aria-label="Close highlight">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+            </button>
+            <p class="info-kicker">Highlight</p>
+            <h2 id="info-title"></h2>
+            <p id="info-text"></p>
+        </section>
+    </div>
+
+    <!-- Bottom navigation -->
+    <nav class="dock" aria-label="Tour navigation">
+        <ol class="progress" id="progress" aria-hidden="true"></ol>
+        <div class="dock-row">
+            <button class="step-btn" type="button" data-action="prev" aria-label="Previous stop">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>
+                <span class="step-label" id="prev-label">Previous</span>
+            </button>
+            <button class="dock-current" type="button" data-action="places" aria-expanded="false" aria-controls="places">
+                <span class="dock-count"><span id="dock-index">02</span><span class="of">/ 08</span></span>
+                <span class="dock-name" id="dock-name">Main Gate</span>
+                <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5 12 9l5.5 5.5"/></svg>
+            </button>
+            <button class="step-btn next" type="button" data-action="next" aria-label="Next stop">
+                <span class="step-label" id="next-label">Next</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Map + all locations -->
+    <div class="sheet-scrim" id="sheet-scrim" data-action="close-places" hidden></div>
+    <aside class="sheet places" id="places" aria-label="Campus map and locations" hidden>
+        <div class="sheet-handle" aria-hidden="true"><span></span></div>
+        <div class="sheet-head">
+            <div>
+                <p class="sheet-kicker">Explore</p>
+                <h2>Campus map</h2>
+            </div>
+            <button class="close-btn" type="button" data-action="close-places" aria-label="Close map">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+            </button>
+        </div>
+        <div class="sheet-body">
+            <div class="map" id="map"></div>
+            <ol class="place-list" id="place-list"></ol>
+        </div>
+    </aside>
+
+    <!-- First-use hint -->
+    <div class="hint" id="hint" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V6.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v3.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.9-2.6L4.3 14a1.5 1.5 0 0 1 2.4-1.8L9 14.5"/></svg>
+        <span><strong>Drag</strong> to look around · Select a <strong>white arrow</strong> to walk</span>
+    </div>
+
+    <!-- Loading / error status -->
+    <div class="status" id="status" role="status" aria-live="polite">
+        <span class="status-bar" aria-hidden="true"></span>
+        <span id="status-text">Loading…</span>
+        <button type="button" class="status-retry" data-action="retry" hidden>Try again</button>
+    </div>
+</div>
+
+<!-- ───────────── Help ───────────── -->
+<div class="modal" id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <div class="modal-scrim" data-action="close-help"></div>
+    <div class="modal-box">
+        <button class="close-btn" type="button" data-action="close-help" aria-label="Close help">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+        </button>
+        <p class="sheet-kicker">How it works</p>
+        <h2 id="help-title">Getting around</h2>
+        <ul class="help-list">
+            <li><span class="legend legend-nav" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 18V6M6.5 11.5 12 6l5.5 5.5"/></svg></span><div><strong>Walk to the next place</strong><p>Select a white arrow in the scene. Its label shows where it leads.</p></div></li>
+            <li><span class="legend legend-info" aria-hidden="true">i</span><div><strong>Learn about a spot</strong><p>Select a red marker, or a highlight in the side card, to read more.</p></div></li>
+            <li><span class="legend legend-ui" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></span><div><strong>Follow the tour in order</strong><p>Use Previous / Next at the bottom, or press Play for a guided tour.</p></div></li>
+            <li><span class="legend legend-ui" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3.5 6.5 5.5-2.3 6 2.3 5.5-2.3v13.3L15 19.8l-6-2.3-5.5 2.3z"/></svg></span><div><strong>Jump anywhere</strong><p>Open the campus map to go straight to any location.</p></div></li>
+        </ul>
+        <div class="keys">
+            <p class="keys-title">Keyboard</p>
+            <dl>
+                <div><dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Look around</dd></div>
+                <div><dt><kbd>+</kbd><kbd>−</kbd></dt><dd>Zoom</dd></div>
+                <div><dt><kbd>N</kbd><kbd>P</kbd></dt><dd>Next / previous stop</dd></div>
+                <div><dt><kbd>1</kbd>–<kbd>8</kbd></dt><dd>Go to a stop</dd></div>
+                <div><dt><kbd>M</kbd></dt><dd>Campus map</dd></div>
+                <div><dt><kbd>I</kbd></dt><dd>Toggle stop card</dd></div>
+                <div><dt><kbd>G</kbd></dt><dd>Guided tour</dd></div>
+                <div><dt><kbd>F</kbd></dt><dd>Full screen</dd></div>
+                <div><dt><kbd>Esc</kbd></dt><dd>Close panels</dd></div>
+            </dl>
+        </div>
+        <button class="btn btn-primary" type="button" data-action="close-help">Got it</button>
+    </div>
+</div>
+
+<!-- ───────────── Intro ───────────── -->
+<section class="intro" id="intro" aria-labelledby="intro-title">
+    <picture class="intro-media" aria-hidden="true">
+        <source srcset="/src/assets/gate.webp" type="image/webp" />
+        <img src="/src/assets/gate.jpg" alt="" />
+    </picture>
+    <div class="intro-content">
+        <p class="intro-kicker"><span class="brand-mark sm" aria-hidden="true">N</span>National University of Technology</p>
+        <h1 id="intro-title">Walk the NUTECH campus<br />in 360°</h1>
+        <p class="intro-sub">Eight stops, from the main gate to the green lawn. Look around, read about each place, and move at your own pace.</p>
+        <div class="intro-actions">
+            <button class="btn btn-primary btn-lg" type="button" data-action="start">
+                Start the tour
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>
+            </button>
+            <button class="btn btn-ghost btn-lg" type="button" data-action="start-places">Choose a location</button>
+        </div>
+        <p class="intro-meta"><span>8 locations</span><span>About 5 minutes</span><span>Works on phone &amp; desktop</span></p>
+    </div>
+</section>
 
 <script type="module" src="/src/main.js"></script>
-
 </body>
 </html>
