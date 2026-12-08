@@ -1,7 +1,7 @@
 {
   "name": "nutech-360-tour",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "description": "NUTECH Campus 360-degree Virtual Tour",
   "scripts": {
@@ -16,7 +16,6 @@
     "@photo-sphere-viewer/autorotate-plugin": "^5.13.2",
     "@photo-sphere-viewer/core": "^5.13.2",
     "@photo-sphere-viewer/markers-plugin": "^5.13.2",
-    "@photo-sphere-viewer/virtual-tour-plugin": "^5.13.2",
     "three": "^0.179.1"
   }
 }
