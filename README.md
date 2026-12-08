@@ -1,63 +1,54 @@
-# NUTECH 360 Virtual Tour
+# NUTECH Campus Tour — 360°
 
-A smooth, interactive 360-degree virtual tour of the NUTECH campus. This project lets visitors explore key locations through panoramic scenes with guided navigation and clean UI controls.
+An interactive 360° walk through the National University of Technology (NUTECH) campus: eight stops, from the main gate to the green lawn.
 
-## Live Demo
+**Live:** https://waqar-743.github.io/Explore-Nutech/
 
-[Click here to view the live tour](https://waqar-743.github.io/Explore-Nutech/)
+## Getting around
 
-Note: The live link becomes available after the GitHub Pages workflow runs successfully.
+| Do this | How |
+| --- | --- |
+| Look around | Drag, swipe, or use the arrow keys. Scroll or `+` / `−` to zoom. |
+| Walk to the next place | Select a white **Walk to …** arrow in the scene. |
+| Learn about a spot | Select a red **i** marker, or a highlight in the scene card. |
+| Follow the tour in order | **Previous / Next** in the bottom dock (`P` / `N`). |
+| Jump anywhere | Open the **campus map** (`M`) or press `1`–`8`. |
+| Hide / show stop card | Click **×** on the corner card or press `I` (reopen via the corner pill). |
+| Sit back | Press **Play** (`G`) for a guided tour. Any interaction pauses it. |
 
-## Highlights
+Every location has its own link, e.g. `…/Explore-Nutech/#khalid-block`.
 
-- Interactive 360-degree campus exploration.
-- Scene-to-scene movement using navigation hotspots.
-- Informational markers for important campus spots.
-- Minimap for quick orientation.
-- Thumbnail gallery for fast scene switching.
-- Responsive layout for desktop and mobile.
+## Design principles
 
-## Tech Stack
+- **Brand palette:** NUTECH dark blue (surfaces), maroon (actions, current location), sky blue (focus, progress), silver (lines, secondary text).
+- **One motion language:** one easing curve and three durations (140 / 240 / 480 ms). Nothing loops, bounces or pulses.
+- **Movement that reads as walking:** the camera turns toward the place you picked, then the next panorama fades in facing your direction of travel.
+- **The visitor is in control:** no auto-rotation unless Play is pressed. `prefers-reduced-motion` removes camera moves and fades.
+- **Always know where you are:** stop number, progress bar, highlighted node on the map.
 
-- Vite
-- Vanilla JavaScript (modular structure)
-- Photo Sphere Viewer and plugins
-- CSS modules by feature (gallery, minimap, tutorial, welcome, responsive)
+## Project structure
 
-## Project Structure
+```
+index.html            App shell: intro, top bar, scene card, dock, map sheet, help
+src/main.js           Viewer setup, navigation, UI state, keyboard, guided tour
+src/styles.css        Design tokens, components, responsive rules
+src/data/scenes.js    Scenes in tour order: names, text, hotspots, map positions
+src/assets/panos/     Optimised panoramas (6144×3072 JPEG, about 2 MB each)
+src/assets/thumbs/    Location thumbnails (480×300)
+images/               Original full-resolution panoramas (source masters)
+```
 
-- `index.html`: Main app shell.
-- `src/main.js`: App entry and module orchestration.
-- `src/data/scenes.js`: Scene definitions, links, and minimap connections.
-- `src/modules/`: Viewer, gallery, minimap, tutorial, welcome, hotspots, and autorotate logic.
-- `images/`: Panorama files.
-- `images/thumbs/`: Thumbnail images for the quick gallery.
+To add or reorder a stop, edit `src/data/scenes.js`. The order of the array is the tour order.
 
-## Run Locally
+## Run locally
 
-1. Install dependencies:
+```bash
+npm install
+npm run dev       # http://localhost:3000
+npm run build     # outputs dist/
+npm run preview
+```
 
-	```bash
-	npm install
-	```
-
-2. Start development server:
-
-	```bash
-	npm run dev
-	```
-
-3. Build for production:
-
-	```bash
-	npm run build
-	```
-
-4. Preview production build:
-
-	```bash
-	npm run preview
-	```
-
+Built with Vite and [Photo Sphere Viewer](https://photo-sphere-viewer.js.org/).
 
 <p align="center"><em>Design by Waqar with Love</em></p>
