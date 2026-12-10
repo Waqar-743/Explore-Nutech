@@ -21,8 +21,8 @@ Every location has its own link, e.g. `…/Explore-Nutech/#khalid-block`.
 ## Design principles
 
 - **Brand palette:** NUTECH dark blue (surfaces), maroon (actions, current location), sky blue (focus, progress), silver (lines, secondary text).
-- **One motion language:** one easing curve and three durations (140 / 240 / 480 ms). Nothing loops, bounces or pulses.
-- **Movement that reads as walking:** the camera turns toward the place you picked, then the next panorama fades in facing your direction of travel.
+- **One motion language:** one easing curve and three durations (140 / 240 / 480 ms). The only looping animation is the walking-person loader shown while the next place loads.
+- **Movement that reads as walking:** the camera turns toward the place you picked, the arrow becomes a walking person, and the next panorama fades in facing that stop's main subject (its `view` in `scenes.js`).
 - **The visitor is in control:** no auto-rotation unless Play is pressed. `prefers-reduced-motion` removes camera moves and fades.
 - **Always know where you are:** stop number, progress bar, highlighted node on the map.
 
@@ -38,7 +38,7 @@ src/assets/thumbs/    Location thumbnails (480×300)
 images/               Original full-resolution panoramas (source masters)
 ```
 
-To add or reorder a stop, edit `src/data/scenes.js`. The order of the array is the tour order.
+To add or reorder a stop, edit `src/data/scenes.js`. The order of the array is the tour order. Yaw 0° is the centre of the panorama image and positive yaw turns right; put **Walk to** arrows on the path or doorway that leads to the destination, slightly below the horizon (negative pitch).
 
 ## Run locally
 
