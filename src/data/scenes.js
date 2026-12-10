@@ -6,6 +6,7 @@
  * Angles follow Photo Sphere Viewer: yaw 0° is the centre of the panorama image,
  * positive yaw turns right, positive pitch looks up.
  *
+ *  • view       — where the camera faces when you arrive at the stop (its main subject).
  *  • links      — "Walk to" arrows. Each one sits on the ground (negative pitch) on the
  *                 path or doorway that actually leads to that place in the photo.
  *  • highlights — red "i" markers, placed on the object they describe.
@@ -31,6 +32,7 @@ export const SCENES = [
         thumbnail: thumb('0'),
         description: 'The main approach road leading to the NUTECH campus entrance, with public transport connections to Rawalpindi and Islamabad.',
         map: { x: 30, y: 116 },
+        view: { yaw: '-35deg', pitch: '2deg' },
         links: [
             { to: 'main-gate', yaw: '-33deg', pitch: '-4deg' }
         ],
@@ -48,6 +50,7 @@ export const SCENES = [
         thumbnail: thumb('1'),
         description: 'The main entrance of NUTECH CTTI, the first stop for every visitor to the campus.',
         map: { x: 72, y: 116 },
+        view: { yaw: '0deg', pitch: '4deg' },
         links: [
             { to: 'approach-road', yaw: '-88deg', pitch: '-4deg' },
             { to: 'admin-block', yaw: '0deg', pitch: '-3deg' }
@@ -65,6 +68,7 @@ export const SCENES = [
         thumbnail: thumb('2'),
         description: 'The administrative block, with red-brick architecture and paved walkways leading into campus.',
         map: { x: 116, y: 98 },
+        view: { yaw: '10deg', pitch: '4deg' },
         links: [
             { to: 'main-gate', yaw: '172deg', pitch: '-3deg' },
             { to: 'auditorium', yaw: '-96deg', pitch: '-4deg' },
@@ -84,6 +88,7 @@ export const SCENES = [
         thumbnail: thumb('3'),
         description: 'The central campus area, featuring the large covered auditorium and a multi-storey academic block.',
         map: { x: 152, y: 68 },
+        view: { yaw: '0deg', pitch: '5deg' },
         links: [
             { to: 'courtyard', yaw: '2deg', pitch: '-1deg' },
             { to: 'admin-block', yaw: '86deg', pitch: '-4deg' }
@@ -101,6 +106,7 @@ export const SCENES = [
         thumbnail: thumb('3-5'),
         description: 'The courtyard connecting the auditorium to the Khalid Block academic wing.',
         map: { x: 172, y: 50 },
+        view: { yaw: '0deg', pitch: '8deg' },
         links: [
             { to: 'auditorium', yaw: '-143deg', pitch: '-3deg' },
             { to: 'khalid-block', yaw: '80deg', pitch: '-2deg' }
@@ -119,6 +125,7 @@ export const SCENES = [
         thumbnail: thumb('4'),
         description: 'A modern academic building with distinctive curved architecture.',
         map: { x: 194, y: 34 },
+        view: { yaw: '95deg', pitch: '6deg' },
         links: [
             { to: 'courtyard', yaw: '-4deg', pitch: '-8deg' },
             { to: 'main-building', yaw: '174deg', pitch: '-1deg' }
@@ -137,6 +144,7 @@ export const SCENES = [
         thumbnail: thumb('5'),
         description: 'The main building entrance, framed by landscaped gardens and the brick clock tower.',
         map: { x: 204, y: 112 },
+        view: { yaw: '0deg', pitch: '5deg' },
         links: [
             { to: 'khalid-block', yaw: '-86deg', pitch: '-4deg' },
             { to: 'green-lawn', yaw: '152deg', pitch: '-4deg' }
@@ -154,6 +162,7 @@ export const SCENES = [
         thumbnail: thumb('6'),
         description: 'An expansive green lawn, with the academic block and clock tower in the background.',
         map: { x: 166, y: 160 },
+        view: { yaw: '0deg', pitch: '4deg' },
         links: [
             { to: 'admin-block', yaw: '126deg', pitch: '-3deg' },
             { to: 'main-building', yaw: '-113deg', pitch: '-3deg' }

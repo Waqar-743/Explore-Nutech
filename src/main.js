@@ -42,14 +42,19 @@ const visited = new Set([currentId]);
 
 /* ── Viewer ────────────────────────────────────────────────────────────── */
 const initialScene = SCENE_BY_ID[currentId];
+function initialSceneView() { return sceneView(initialScene); }
+/** Where the camera faces on arrival: the stop's main subject (falls back to straight ahead). */
+function sceneView(scene) {
+    return { yaw: toRad(scene.view?.yaw ?? 0), pitch: toRad(scene.view?.pitch ?? 0) };
+}
 const viewer = new Viewer({
     container: '#viewer',
     panorama: initialScene.panorama,
     navbar: false,
     loadingImg: null,
     loadingTxt: '',
-    defaultYaw: 0,
-    defaultPitch: 0,
+    defaultYaw: toRad(initialSceneView().yaw),
+    defaultPitch: toRad(initialSceneView().pitch),
     defaultZoomLvl: DEFAULT_ZOOM,
     minFov: 30,
     maxFov: 95,
@@ -117,11 +122,6 @@ markers.addEventListener('select-marker', ({ marker }) => {
 });
 
 /* ── Navigation core ───────────────────────────────────────────────────── */
-function arrivalYaw(target, fromId) {
-    // Face the direction of travel: opposite of the link that leads back.
-    const back = target.links.find((l) => l.to === fromId);
-    return back ? toRad(back.yaw) + Math.PI : 0;
-}
 
 async function goTo(id, { lookAt = null, keepAutoplay = false } = {}) {
     if (busy || !SCENE_BY_ID[id] || (id === currentId && !failedTarget)) return;
@@ -155,7 +155,7 @@ async function goTo(id, { lookAt = null, keepAutoplay = false } = {}) {
 
     try {
         await viewer.setPanorama(target.panorama, {
-            position: { yaw: arrivalYaw(target, from.id), pitch: 0 },
+            position: sceneView(target),
             zoom: DEFAULT_ZOOM,
             showLoader: false,
             transition: reduce ? false : { effect: 'fade', speed: FADE_MS, rotation: false }
@@ -206,7 +206,7 @@ function preloadNeighbours(scene) {
 viewer.addEventListener('panorama-loaded', () => {
     if (firstLoadDone) return;
     firstLoadDone = true;
-    viewer.rotate({ yaw: 0, pitch: 0 });
+    viewer.rotate(sceneView(SCENE_BY_ID[currentId]));
     markers.setMarkers(sceneMarkers(SCENE_BY_ID[currentId]));
     if (ui.classList.contains('is-ready')) hideStatus();
     preloadNeighbours(SCENE_BY_ID[currentId]);
@@ -463,7 +463,7 @@ function retry() {
     hideStatus();
     if (!firstLoadDone) {
         showStatus(`Loading ${SCENE_BY_ID[currentId].name}…`);
-        viewer.setPanorama(SCENE_BY_ID[currentId].panorama, { transition: false, showLoader: false })
+        viewer.setPanorama(SCENE_BY_ID[currentId].panorama, { transition: false, showLoader: false, position: sceneView(SCENE_BY_ID[currentId]) })
             .catch(() => showStatus('Couldn’t load the panorama. Check your connection.', { error: true }));
         return;
     }
