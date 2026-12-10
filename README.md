@@ -35,6 +35,8 @@ src/styles.css        Design tokens, components, responsive rules
 src/data/scenes.js    Scenes in tour order: names, text, hotspots, map positions
 src/assets/panos/     Optimised panoramas (6144×3072 JPEG, about 2 MB each)
 src/assets/thumbs/    Location thumbnails (480×300)
+scripts/              validate-scenes.mjs, run in CI
+.github/workflows/    ci-cd.yml: validate, build, smoke test, deploy
 images/               Original full-resolution panoramas (source masters)
 ```
 
@@ -45,9 +47,19 @@ To add or reorder a stop, edit `src/data/scenes.js`. The order of the array is t
 ```bash
 npm install
 npm run dev       # http://localhost:3000
+npm run validate  # check scene data (links, arrow positions, images)
 npm run build     # outputs dist/
 npm run preview
 ```
+
+## CI/CD
+
+`.github/workflows/ci-cd.yml` runs on every push and pull request:
+
+1. **Validate** the scene data (`npm run validate`): unknown or one-way links, arrows placed off the ground, missing images or arrival views fail the build.
+2. **Build** with Vite and check the output (all panoramas present, no `/src/` paths left).
+3. **Smoke-test** the built site with `vite preview`.
+4. **Deploy** to GitHub Pages, only for pushes to `master` and only after the steps above pass. Other branches and pull requests get the built `dist/` as a downloadable artifact instead.
 
 Built with Vite and [Photo Sphere Viewer](https://photo-sphere-viewer.js.org/).
 
