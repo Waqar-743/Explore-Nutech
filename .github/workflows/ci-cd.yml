@@ -1,0 +1,99 @@
+name: CI/CD
+
+# CI on every push and pull request; deploy to GitHub Pages from master only.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  build:
+    name: Validate, build & smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate scene data
+        run: npm run validate
+
+      - name: Build
+        run: npm run build
+
+      - name: Check build output
+        run: |
+          test -f dist/index.html || { echo "::error::dist/index.html is missing"; exit 1; }
+          panos=$(find dist/assets -name '*.jpg' -size +500k | wc -l)
+          echo "Panoramas in build: $panos"
+          [ "$panos" -ge 8 ] || { echo "::error::Expected at least 8 panoramas in dist/assets, found $panos"; exit 1; }
+          if grep -q '/src/' dist/index.html; then echo "::error::dist/index.html still references /src/ paths"; exit 1; fi
+          du -sh dist
+
+      - name: Smoke test the built site
+        run: |
+          npx vite preview --port 4173 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
+          curl -sf http://localhost:4173/ | grep -q 'id="viewer"' || { cat preview.log; echo "::error::Home page did not load"; exit 1; }
+          for asset in $(grep -oE 'assets/[^"]+\.(js|css)' dist/index.html | sort -u); do
+            curl -sf -o /dev/null "http://localhost:4173/$asset" || { echo "::error::$asset not served"; exit 1; }
+          done
+          echo "Site and assets served correctly."
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Upload build preview
+        if: github.ref != 'refs/heads/master'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ github.sha }}
+          path: dist
+          retention-days: 7
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
