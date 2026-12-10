@@ -499,6 +499,38 @@ svg { display: block; }
 @media (prefers-reduced-motion: reduce) { .status-bar::after { animation: none; width: 100%; opacity: 0.6; } }
 .status-retry { height: 30px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: var(--maroon-600); font-weight: 700; font-size: 13px; }
 
+/* Walking loader — a person walking while the next place loads */
+.loader {
+    position: absolute; left: 50%; top: 32%; z-index: 23;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    min-width: 200px; padding: 18px 22px 20px; overflow: hidden;
+    border-radius: var(--r-lg, 18px); background: var(--surface-solid); border: 1px solid var(--line); box-shadow: var(--shadow);
+    font-size: 14px; font-weight: 700; color: #fff; text-align: center;
+    opacity: 0; visibility: hidden; transform: translate(-50%, -46%);
+    pointer-events: none;
+    transition: opacity var(--t-base) var(--ease), transform var(--t-base) var(--ease), visibility 0s linear var(--t-base);
+}
+.loader.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, -50%); transition-delay: 0s; }
+.walker { width: 64px; height: 64px; overflow: visible; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.walker .w-head { fill: #fff; stroke: none; }
+.walker .w-arm-b, .walker .w-leg-b { stroke: var(--silver-300, #b9c3cf); }
+.walker .w-ground { stroke: var(--sky-400); stroke-width: 2.5; stroke-dasharray: 6 8; animation: w-ground 0.5s linear infinite; }
+.walker .w-limb { transform-box: view-box; }
+.walker .w-leg-f, .walker .w-leg-b { transform-origin: 29px 36px; }
+.walker .w-arm-f, .walker .w-arm-b { transform-origin: 32px 21px; }
+.walker .w-leg-f, .walker .w-arm-b { animation: w-swing 1s ease-in-out infinite alternate; }
+.walker .w-leg-b, .walker .w-arm-f { animation: w-swing 1s ease-in-out infinite alternate-reverse; }
+.loader.is-visible .walker { animation: w-bob 0.5s ease-in-out infinite alternate; }
+@keyframes w-swing { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes w-bob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+@keyframes w-ground { to { stroke-dashoffset: 14; } }
+.loader-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.loader-bar::after { content: ''; position: absolute; inset: 0; width: 40%; background: var(--maroon-500, #bd3a4f); animation: load 1.2s var(--ease) infinite; }
+@media (prefers-reduced-motion: reduce) {
+    .walker *, .loader.is-visible .walker { animation: none !important; }
+    .loader-bar::after { animation: none; width: 100%; opacity: 0.6; }
+}
+
 /* ── In-scene markers ─────────────────────────────────────────────────── */
 .psv-marker { transition: opacity var(--t-base) var(--ease); }
 .hs-nav { position: relative; width: 52px; height: 52px; cursor: pointer; }
@@ -519,6 +551,11 @@ svg { display: block; }
 .hs-nav .label small { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sky-300); text-align: center; }
 .hs-nav:hover .ring { transform: scale(1.08); background: var(--maroon-600); color: #fff; box-shadow: 0 0 0 6px rgba(189, 58, 79, 0.3), 0 10px 24px rgba(3, 10, 20, 0.5); }
 .hs-nav:hover .label { background: var(--maroon-700); }
+/* Selected arrow turns into a walking person while you head there */
+.hs-nav .ring .walk-icon { display: none; fill: currentColor; stroke: none; width: 26px; height: 26px; }
+.hs-nav.is-going .ring { background: var(--maroon-600); color: #fff; }
+.hs-nav.is-going .ring svg:not(.walk-icon) { display: none; }
+.hs-nav.is-going .ring .walk-icon { display: block; }
 
 .hs-info {
     display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; cursor: pointer;

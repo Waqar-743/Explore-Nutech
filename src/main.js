@@ -87,6 +87,7 @@ const autorotate = viewer.getPlugin(AutorotatePlugin);
 
 /* ── Markers ───────────────────────────────────────────────────────────── */
 const ARROW_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18V6M6.5 11.5 12 6l5.5 5.5"/></svg>';
+const WALKER_SVG = '<svg class="walk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>';
 
 function sceneMarkers(scene) {
     const nav = scene.links.map((link) => {
@@ -94,7 +95,7 @@ function sceneMarkers(scene) {
         return {
             id: `nav:${link.to}`,
             position: { yaw: link.yaw, pitch: link.pitch },
-            html: `<div class="hs-nav" role="button" aria-label="Walk to ${target.name}"><span class="ring">${ARROW_SVG}</span><span class="label"><small>Walk to</small>${target.name}</span></div>`,
+            html: `<div class="hs-nav" role="button" aria-label="Walk to ${target.name}"><span class="ring">${ARROW_SVG}${WALKER_SVG}</span><span class="label"><small>Walk to</small>${target.name}</span></div>`,
             size: { width: 52, height: 52 },
             anchor: 'center center',
             zIndex: 20,
@@ -117,7 +118,10 @@ markers.addEventListener('select-marker', ({ marker }) => {
     const data = marker.config.data;
     if (!data) return;
     stopAutoplay();
-    if (data.type === 'nav') goTo(data.to, { lookAt: data });
+    if (data.type === 'nav') {
+        marker.domElement?.querySelector('.hs-nav')?.classList.add('is-going');
+        goTo(data.to, { lookAt: data });
+    }
     else openInfo(data.index, { rotate: false });
 });
 
@@ -143,6 +147,7 @@ async function goTo(id, { lookAt = null, keepAutoplay = false } = {}) {
     closePlaces();
     autorotate.stop();
     renderScene(target); // UI updates immediately so feedback is instant
+    showLoader(target.name);
 
     if (lookAt && !reduce) {
         try {
@@ -151,7 +156,6 @@ async function goTo(id, { lookAt = null, keepAutoplay = false } = {}) {
     }
 
     markers.clearMarkers();
-    const statusTimer = setTimeout(() => showStatus(`Loading ${target.name}…`), 250);
 
     try {
         await viewer.setPanorama(target.panorama, {
@@ -161,7 +165,7 @@ async function goTo(id, { lookAt = null, keepAutoplay = false } = {}) {
             transition: reduce ? false : { effect: 'fade', speed: FADE_MS, rotation: false }
         });
     } catch (err) {
-        clearTimeout(statusTimer);
+        hideLoader();
         busy = false;
         if (err?.name === 'AbortError' || err?.type === 'abort') return;
         failedTarget = id;
@@ -171,7 +175,7 @@ async function goTo(id, { lookAt = null, keepAutoplay = false } = {}) {
         return;
     }
 
-    clearTimeout(statusTimer);
+    hideLoader();
     hideStatus();
     failedTarget = null;
     currentId = id;
@@ -207,6 +211,7 @@ viewer.addEventListener('panorama-loaded', () => {
     if (firstLoadDone) return;
     firstLoadDone = true;
     viewer.rotate(sceneView(SCENE_BY_ID[currentId]));
+    hideLoader();
     markers.setMarkers(sceneMarkers(SCENE_BY_ID[currentId]));
     if (ui.classList.contains('is-ready')) hideStatus();
     preloadNeighbours(SCENE_BY_ID[currentId]);
@@ -215,6 +220,7 @@ viewer.addEventListener('panorama-loaded', () => {
 viewer.addEventListener('panorama-error', () => {
     if (firstLoadDone) return;
     failedTarget = currentId;
+    hideLoader();
     showStatus('Couldn’t load the panorama. Check your connection.', { error: true });
 });
 
@@ -458,13 +464,22 @@ function showStatus(text, { error = false } = {}) {
 }
 function hideStatus() { status.classList.remove('is-visible', 'is-error'); }
 
+/* Walking loader: shown while the next panorama is on its way. */
+const loader = $('#loader');
+function showLoader(name) {
+    $('#loader-text').textContent = name ? `Walking to ${name}…` : 'Loading…';
+    loader.classList.add('is-visible');
+}
+function hideLoader() { loader.classList.remove('is-visible'); }
+
 function retry() {
     const target = failedTarget;
     hideStatus();
     if (!firstLoadDone) {
-        showStatus(`Loading ${SCENE_BY_ID[currentId].name}…`);
+        showLoader(SCENE_BY_ID[currentId].name);
         viewer.setPanorama(SCENE_BY_ID[currentId].panorama, { transition: false, showLoader: false, position: sceneView(SCENE_BY_ID[currentId]) })
-            .catch(() => showStatus('Couldn’t load the panorama. Check your connection.', { error: true }));
+            .then(hideLoader) // the panorama-loaded handler places the markers
+            .catch(() => { hideLoader(); showStatus('Couldn’t load the panorama. Check your connection.', { error: true }); });
         return;
     }
     if (target) goTo(target);
@@ -518,7 +533,7 @@ function enterTour({ withPlaces = false } = {}) {
     ui.inert = false;
     ui.classList.add('is-ready');
     setTimeout(() => { intro.hidden = true; }, reducedMotion.matches ? 0 : 500);
-    if (!firstLoadDone && !failedTarget) showStatus(`Loading ${SCENE_BY_ID[currentId].name}…`);
+    if (!firstLoadDone && !failedTarget) showLoader(SCENE_BY_ID[currentId].name);
     if (withPlaces) openPlaces();
     else setTimeout(showHint, 900);
     $('[data-action="next"]').focus({ preventScroll: true });

@@ -123,6 +123,21 @@
         <span><strong>Drag</strong> to look around · Select a <strong>white arrow</strong> to walk</span>
     </div>
 
+    <!-- Walking loader (shown while a panorama loads) -->
+    <div class="loader" id="loader" role="status" aria-live="polite">
+        <svg class="walker" viewBox="0 0 64 64" aria-hidden="true">
+            <circle class="w-head" cx="34" cy="11" r="5"/>
+            <g class="w-limb w-arm-b"><path d="M32 21 L27 30 L30 37"/></g>
+            <g class="w-limb w-leg-b"><path d="M29 36 L25 46 L22 55"/></g>
+            <path class="w-body" d="M32 19 L29 36"/>
+            <g class="w-limb w-leg-f"><path d="M29 36 L33 46 L38 54"/></g>
+            <g class="w-limb w-arm-f"><path d="M32 21 L37 29 L42 31"/></g>
+            <path class="w-ground" d="M6 58 H58"/>
+        </svg>
+        <span id="loader-text">Loading…</span>
+        <span class="loader-bar" aria-hidden="true"></span>
+    </div>
+
     <!-- Loading / error status -->
     <div class="status" id="status" role="status" aria-live="polite">
         <span class="status-bar" aria-hidden="true"></span>
